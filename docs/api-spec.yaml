@@ -1,0 +1,128 @@
+openapi: 3.0.0
+info:
+  title: Grand Hotel API
+  version: 1.0.0
+  description: Full-stack hotel reservation system API
+
+paths:
+  /auth/google:
+    post:
+      summary: OAuth 2.0 login with Google
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token: { type: string }
+      responses:
+        200:
+          description: JWT access token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token: { type: string }
+                  token_type: { type: string, default: bearer }
+
+  /rooms:
+    get:
+      summary: List available rooms
+      parameters:
+        - name: check_in
+          in: query
+          schema: { type: string, format: date }
+        - name: check_out
+          in: query
+          schema: { type: string, format: date }
+        - name: guests
+          in: query
+          schema: { type: integer }
+        - name: room_type
+          in: query
+          schema: { type: string }
+      responses:
+        200:
+          description: List of rooms with availability
+
+  /bookings:
+    post:
+      summary: Create booking with optimistic locking
+      security: [BearerAuth: []]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [roomId, checkIn, checkOut, guests]
+              properties:
+                roomId: { type: string }
+                checkIn: { type: string, format: date-time }
+                checkOut: { type: string, format: date-time }
+                guests: { type: integer }
+                specialRequests: { type: string }
+      responses:
+        201:
+          description: Booking created with PaymentIntent client_secret
+        409:
+          description: Room no longer available (conflict)
+
+  /payments/create-intent:
+    post:
+      summary: Create Stripe PaymentIntent (supports Google Pay)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount: { type: integer, description: Amount in cents }
+                currency: { type: string, default: usd }
+                bookingId: { type: string }
+      responses:
+        200:
+          description: PaymentIntent created
+
+  /webhooks/stripe:
+    post:
+      summary: Stripe webhook handler
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        200:
+          description: Webhook processed
+
+  /chat:
+    post:
+      summary: AI Concierge chat with RAG
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message: { type: string }
+                userId: { type: string }
+      responses:
+        200:
+          description: AI response with intent classification
+
+  /admin/analytics:
+    get:
+      summary: Revenue and occupancy analytics
+      security: [BearerAuth: []]
+      responses:
+        200:
+          description: Analytics data
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
