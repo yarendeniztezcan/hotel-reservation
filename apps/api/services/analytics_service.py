@@ -7,16 +7,19 @@ class AnalyticsService:
         self.prisma = prisma
 
     async def get_revenue_summary(self, start: datetime, end: datetime) -> Dict:
-        """Aggregate revenue data."""
-        bookings = await self.prisma.booking.find_many(
+        """Aggregate revenue data using database aggregation."""
+        # Bellek sızıntısını ve çökmeyi önlemek için veritabanı seviyesinde işlem yapıyoruz
+        aggregation = await self.prisma.booking.aggregate(
+            sum={'totalPrice': True},
+            count={'id': True},
             where={
                 "createdAt": {"gte": start, "lte": end},
                 "status": "confirmed",
             }
         )
         
-        total = sum(b.totalPrice for b in bookings)
-        count = len(bookings)
+        total = aggregation.sum.get('totalPrice', 0) or 0
+        count = aggregation.count.get('id', 0) or 0
         
         return {
             "total_revenue": float(total),

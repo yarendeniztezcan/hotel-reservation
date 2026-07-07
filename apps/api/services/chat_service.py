@@ -1,8 +1,10 @@
+import os
 from openai import AsyncOpenAI
 from typing import Dict, List
-import json
 
-client = AsyncOpenAI(api_key="sk-...")
+# API Key ortam değişkeninden yükleniyor
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+client = AsyncOpenAI(api_key=OPENAI_API_KEY)
 
 class ChatService:
     def __init__(self):

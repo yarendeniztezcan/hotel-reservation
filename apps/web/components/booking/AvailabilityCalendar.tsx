@@ -1,15 +1,31 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
+interface DayData {
+  date: Date;
+  status: "booked" | "limited" | "available";
+  price: number;
+}
+
 export default function AvailabilityCalendar() {
-  const days = [];
-  const today = new Date();
-  for (let i = 0; i < 30; i++) {
-    const d = new Date(today);
-    d.setDate(d.getDate() + i);
-    const status = Math.random() > 0.7 ? "booked" : Math.random() > 0.5 ? "limited" : "available";
-    const price = d.getDay() === 0 || d.getDay() === 6 ? 420 : 350;
-    days.push({ date: d, status, price });
-  }
+  const [days, setDays] = useState<DayData[]>([]);
+
+  useEffect(() => {
+    // Hydration uyumsuzluğunu (Mismatch) önlemek için random değerler client side üzerine bırakıldı
+    const generatedDays: DayData[] = [];
+    const today = new Date();
+    
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(today);
+      d.setDate(d.getDate() + i);
+      const rand = Math.random();
+      const status = rand > 0.7 ? "booked" : rand > 0.5 ? "limited" : "available";
+      const price = d.getDay() === 0 || d.getDay() === 6 ? 420 : 350;
+      generatedDays.push({ date: d, status, price });
+    }
+    setDays(generatedDays);
+  }, []);
 
   return (
     <div>

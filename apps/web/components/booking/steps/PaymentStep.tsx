@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useBooking } from "@/hooks/useBooking";
 import PaymentForm from "@/components/booking/PaymentForm";
 
@@ -13,15 +13,17 @@ export default function PaymentStep() {
   const total = roomPrice * nights;
   const tax = total * 0.15;
 
-  useState(() => {
+  useEffect(() => {
+    // API çağrısı render sırasında değil, mount edildikten sonra yapılmalı
     fetch("/api/payments/create-intent", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ amount: Math.round((total + tax) * 100), currency: "usd" }),
     })
       .then((r) => r.json())
-      .then((data) => setClientSecret(data.client_secret));
-  });
+      .then((data) => setClientSecret(data.client_secret))
+      .catch((error) => console.error("Payment intent failed:", error));
+  }, [total, tax]);
 
   return (
     <div>

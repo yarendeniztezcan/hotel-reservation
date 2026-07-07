@@ -5,9 +5,10 @@ import { useState } from "react";
 export default function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitted(true);
+    e.currentTarget.reset(); // Gönderim sonrası formu temizle
     setTimeout(() => setSubmitted(false), 3000);
   };
 

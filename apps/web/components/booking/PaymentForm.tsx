@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { GooglePayButton } from "@google-pay/button-react";
@@ -18,15 +19,17 @@ export default function PaymentForm({ clientSecret, amount }: { clientSecret: st
 function PaymentFormInner({ amount }: { amount: number }) {
   const stripe = useStripe();
   const elements = useElements();
+  const router = useRouter();
   const [paymentMethod, setPaymentMethod] = useState<"card" | "googlepay">("card");
 
   const handleCardSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!stripe || !elements) return;
 
-    const { error, paymentIntent } = await stripe.confirmPayment({
+    const { error } = await stripe.confirmPayment({
       elements,
       confirmParams: {
+        // Stripe return url olarak frontend alan adını bekler
         return_url: `${window.location.origin}/booking/confirmation`,
       },
     });
@@ -37,14 +40,16 @@ function PaymentFormInner({ amount }: { amount: number }) {
   };
 
   const handleGooglePay = async (paymentData: google.payments.api.PaymentData) => {
-    // Send paymentData.paymentMethodData.tokenizationData.token to backend
     const res = await fetch("/api/payments/confirm-google-pay", {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token: paymentData.paymentMethodData.tokenizationData.token }),
     });
     const result = await res.json();
+    
     if (result.success) {
-      window.location.href = "/booking/confirmation";
+      // Sayfayı sert yüklemek (window.location.href) yerine Next.js Router kullanılır
+      router.push("/booking/confirmation");
     }
   };
 
@@ -86,9 +91,9 @@ function PaymentFormInner({ amount }: { amount: number }) {
           <button
             type="submit"
             disabled={!stripe}
-            className="w-full mt-6 py-3 bg-gold-500 text-navy-900 rounded-lg font-bold"
+            className="w-full mt-6 py-3 bg-gold-500 text-navy-900 rounded-lg font-bold disabled:opacity-50"
           >
-            Pay {amount}
+            Pay ${amount.toFixed(2)}
           </button>
         </form>
       )}

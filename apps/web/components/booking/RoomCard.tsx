@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { useBooking } from "@/hooks/useBooking";
 
 interface Room {
@@ -28,10 +29,13 @@ export default function RoomCard({ room }: { room: Room }) {
   return (
     <div className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 group">
       <div className="relative h-64 overflow-hidden">
-        <img
-          src={room.images[0]}
-          className="w-full h-full object-cover transition duration-500 group-hover:scale-110"
+        {/* Next.js Image bileşeni kullanıldı */}
+        <Image
+          src={room.images[0] || "/placeholder.jpg"}
           alt={room.name}
+          fill
+          className="object-cover transition duration-500 group-hover:scale-110"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
         <div className="absolute top-4 left-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold flex items-center">
           <span className={`w-2 h-2 rounded-full mr-2 ${room.available ? "bg-green-500" : "bg-red-500"}`} />

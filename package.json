@@ -1,0 +1,13 @@
+{
+  "name": "hotel-reservation-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@grandhotel/web",
+    "build:web": "npm run build --workspace=@grandhotel/web"
+  }
+}

@@ -32,12 +32,18 @@ export default function FAQAccordion() {
           <div key={i} className="border border-gray-100 rounded-lg overflow-hidden">
             <button
               onClick={() => setOpen(open === i ? null : i)}
+              aria-expanded={open === i}
+              aria-controls={`faq-answer-${i}`}
               className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition"
             >
               <span className="font-medium text-navy-900 text-sm">{faq.q}</span>
-              <i className={`fas fa-chevron-down text-gray-400 transition-transform ${open === i ? "rotate-180" : ""}`} />
+              <i aria-hidden="true" className={`fas fa-chevron-down text-gray-400 transition-transform ${open === i ? "rotate-180" : ""}`} />
             </button>
-            {open === i && <div className="px-4 pb-4 text-sm text-gray-600">{faq.a}</div>}
+            {open === i && (
+              <div id={`faq-answer-${i}`} className="px-4 pb-4 text-sm text-gray-600">
+                {faq.a}
+              </div>
+            )}
           </div>
         ))}
       </div>

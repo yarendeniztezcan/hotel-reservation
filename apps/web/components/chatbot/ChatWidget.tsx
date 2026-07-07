@@ -6,6 +6,7 @@ interface Message {
   role: "user" | "bot";
   content: string;
   intent?: string;
+  isError?: boolean;
 }
 
 export default function ChatWidget() {
@@ -28,21 +29,31 @@ export default function ChatWidget() {
     setInput("");
     setIsTyping(true);
 
-    // Call backend AI service
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text }),
-    });
-    const data = await res.json();
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text }),
+      });
+      
+      if (!res.ok) throw new Error("API hatası oluştu.");
+      
+      const data = await res.json();
 
-    const botMsg: Message = {
-      role: "bot",
-      content: data.response,
-      intent: data.intent,
-    };
-    setMessages((prev) => [...prev, botMsg]);
-    setIsTyping(false);
+      const botMsg: Message = {
+        role: "bot",
+        content: data.response,
+        intent: data.intent,
+      };
+      setMessages((prev) => [...prev, botMsg]);
+    } catch (error) {
+      setMessages((prev) => [
+        ...prev, 
+        { role: "bot", content: "I'm having trouble connecting to the server. Please try again later.", isError: true }
+      ]);
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   const quickActions = [
@@ -81,6 +92,8 @@ export default function ChatWidget() {
                   className={`max-w-[80%] p-3 rounded-2xl ${
                     msg.role === "user"
                       ? "bg-navy-900 text-white rounded-tr-none"
+                      : msg.isError 
+                      ? "bg-red-50 text-red-700 border border-red-100 rounded-tl-none"
                       : "bg-white border shadow-sm rounded-tl-none"
                   }`}
                 >

@@ -5,6 +5,12 @@ import { useBooking } from "@/hooks/useBooking";
 export default function DateStep() {
   const { cart, setCart, nextStep } = useBooking();
 
+  // Tarih doğrulamaları için dinamik min değerleri
+  const today = new Date().toISOString().split("T")[0];
+  const checkOutMin = cart.checkIn 
+    ? new Date(new Date(cart.checkIn).getTime() + 86400000).toISOString().split("T")[0] 
+    : today;
+
   return (
     <div>
       <h3 className="font-serif text-2xl font-bold text-navy-900 mb-6">Select Your Dates</h3>
@@ -13,9 +19,18 @@ export default function DateStep() {
           <label className="block text-sm font-medium text-gray-700 mb-2">Check-in Date</label>
           <input
             type="date"
+            min={today}
             className="w-full px-4 py-3 rounded-lg border border-gray-200"
             value={cart.checkIn || ""}
-            onChange={(e) => setCart({ ...cart, checkIn: e.target.value })}
+            onChange={(e) => {
+              const newCheckIn = e.target.value;
+              // Çıkış tarihi girişten önceyse veya eşitse çıkışı sıfırla
+              if (cart.checkOut && newCheckIn >= cart.checkOut) {
+                setCart({ ...cart, checkIn: newCheckIn, checkOut: null });
+              } else {
+                setCart({ ...cart, checkIn: newCheckIn });
+              }
+            }}
           />
           <div className="mt-6 p-4 bg-gold-50 rounded-lg">
             <p className="text-sm text-gold-800 font-medium">Best Price Guarantee</p>
@@ -26,7 +41,9 @@ export default function DateStep() {
           <label className="block text-sm font-medium text-gray-700 mb-2">Check-out Date</label>
           <input
             type="date"
-            className="w-full px-4 py-3 rounded-lg border border-gray-200"
+            min={checkOutMin}
+            disabled={!cart.checkIn}
+            className="w-full px-4 py-3 rounded-lg border border-gray-200 disabled:bg-gray-100 disabled:cursor-not-allowed"
             value={cart.checkOut || ""}
             onChange={(e) => setCart({ ...cart, checkOut: e.target.value })}
           />
@@ -51,7 +68,11 @@ export default function DateStep() {
         </select>
       </div>
       <div className="mt-8 flex justify-end">
-        <button onClick={nextStep} className="px-8 py-3 bg-navy-900 text-white rounded-lg font-semibold hover:bg-navy-800 transition">
+        <button 
+          onClick={nextStep} 
+          disabled={!cart.checkIn || !cart.checkOut}
+          className="px-8 py-3 bg-navy-900 text-white rounded-lg font-semibold hover:bg-navy-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
+        >
           Continue to Room Selection
         </button>
       </div>

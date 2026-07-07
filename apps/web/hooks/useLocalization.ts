@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useCallback } from "react";
+// Merkezi currency.ts mantığını içeri aktarıyoruz
+import { convertPrice } from "../lib/currency";
 
 const translations = {
   en: {
@@ -38,9 +40,6 @@ const translations = {
   },
 };
 
-const currencyRates: Record<string, number> = { USD: 1, EUR: 0.92, GBP: 0.79 };
-const currencySymbols: Record<string, string> = { USD: "$", EUR: "€", GBP: "£" };
-
 export function useLocalization() {
   const [lang, setLang] = useState<"en" | "es" | "fr">("en");
   const [currency, setCurrency] = useState<"USD" | "EUR" | "GBP">("USD");
@@ -54,10 +53,8 @@ export function useLocalization() {
 
   const formatPrice = useCallback(
     (price: number) => {
-      const converted = price * currencyRates[currency];
-      return `${currencySymbols[currency]}${converted.toLocaleString(undefined, {
-        maximumFractionDigits: 0,
-      })}`;
+      // Kod tekrarı yerine lib/currency altındaki global fonksiyonu kullanıyoruz
+      return convertPrice(price, currency);
     },
     [currency]
   );

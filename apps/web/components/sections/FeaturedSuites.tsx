@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import RoomCard from "@/components/booking/RoomCard";
 
 interface Room {
@@ -23,7 +24,8 @@ export default function FeaturedSuites() {
   useEffect(() => {
     fetch("/api/rooms?limit=3")
       .then((r) => r.json())
-      .then((data) => setRooms(data.rooms || []));
+      .then((data) => setRooms(data.rooms || []))
+      .catch((err) => console.error("Featured suites fetch error:", err));
   }, []);
 
   return (
@@ -39,12 +41,13 @@ export default function FeaturedSuites() {
           ))}
         </div>
         <div className="text-center mt-12">
-          <a
+          {/* <a> etiketi <Link> ile değiştirildi */}
+          <Link
             href="/suites"
-            className="px-8 py-3 border-2 border-navy-900 text-navy-900 rounded-lg font-semibold hover:bg-navy-900 hover:text-white transition"
+            className="px-8 py-3 border-2 border-navy-900 text-navy-900 rounded-lg font-semibold hover:bg-navy-900 hover:text-white transition inline-block"
           >
             View All Suites
-          </a>
+          </Link>
         </div>
       </div>
     </section>

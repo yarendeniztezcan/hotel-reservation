@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 const images = [
   { src: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200", caption: "Grand Lobby" },
@@ -25,13 +26,15 @@ export default function PhotoGallery() {
           {images.map((img, i) => (
             <div
               key={i}
-              className={`relative overflow-hidden rounded-xl cursor-pointer group ${i === 0 ? "md:col-span-2 md:row-span-2" : ""}`}
+              className={`relative overflow-hidden rounded-xl cursor-pointer group ${i === 0 ? "md:col-span-2 md:row-span-2 h-96 md:h-full" : "h-48"}`}
               onClick={() => setLightbox(i)}
             >
-              <img
+              <Image
                 src={img.src}
-                className={`w-full h-full object-cover transition duration-500 group-hover:scale-105 ${i === 0 ? "h-96 md:h-full" : "h-48"}`}
                 alt={img.caption}
+                fill
+                className="object-cover transition duration-500 group-hover:scale-105"
+                sizes={i === 0 ? "(max-width: 768px) 100vw, 66vw" : "(max-width: 768px) 50vw, 33vw"}
               />
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition flex items-end p-4">
                 <span className="text-white font-medium opacity-0 group-hover:opacity-100 transition translate-y-4 group-hover:translate-y-0">
@@ -51,9 +54,10 @@ export default function PhotoGallery() {
 
       {lightbox !== null && (
         <div className="fixed inset-0 z-[70] bg-black/95 flex items-center justify-center" onClick={() => setLightbox(null)}>
-          <button className="absolute top-4 right-4 text-white/70 hover:text-white text-3xl">✕</button>
+          <button aria-label="Close Lightbox" className="absolute top-4 right-4 text-white/70 hover:text-white text-3xl z-50">✕</button>
           <button
-            className="absolute left-4 text-white/70 hover:text-white text-3xl"
+            aria-label="Previous Image"
+            className="absolute left-4 text-white/70 hover:text-white text-3xl z-50"
             onClick={(e) => {
               e.stopPropagation();
               setLightbox((lightbox - 1 + images.length) % images.length);
@@ -62,7 +66,8 @@ export default function PhotoGallery() {
             ‹
           </button>
           <button
-            className="absolute right-4 text-white/70 hover:text-white text-3xl"
+            aria-label="Next Image"
+            className="absolute right-4 text-white/70 hover:text-white text-3xl z-50"
             onClick={(e) => {
               e.stopPropagation();
               setLightbox((lightbox + 1) % images.length);
@@ -70,8 +75,15 @@ export default function PhotoGallery() {
           >
             ›
           </button>
-          <img src={images[lightbox].src} className="max-w-[90vw] max-h-[90vh] object-contain rounded-lg" alt="" />
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/80 text-sm">{images[lightbox].caption}</div>
+          <div className="relative w-[90vw] h-[90vh]">
+            <Image 
+              src={images[lightbox].src} 
+              alt={images[lightbox].caption}
+              fill
+              className="object-contain rounded-lg" 
+            />
+          </div>
+          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/80 text-sm z-50">{images[lightbox].caption}</div>
         </div>
       )}
     </section>
